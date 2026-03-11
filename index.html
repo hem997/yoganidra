@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yoga Nidra — Conscious Deep Rest</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: #06061a;
+  color: #fff;
+  font-family: 'Georgia', serif;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+#app {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+/* Ambient background glow that shifts with sections */
+#bg-glow {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 50%, rgba(60,80,160,0.15) 0%, transparent 70%);
+  transition: background 3s ease;
+  pointer-events: none;
+}
+
+#figure-container {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding-bottom: 130px;
+}
+
+#figure-svg {
+  height: 65vh;
+  max-width: 95vw;
+  transition: filter 2s ease;
+}
+
+/* === BODY PART BASE STYLES === */
+.bp {
+  fill: none;
+  stroke: rgba(160, 185, 255, 0.45);
+  stroke-width: 2;
+  transition: stroke 0.6s ease, fill 0.6s ease, opacity 0.6s ease;
+}
+
+.bp.lit {
+  stroke: #ffd060;
+  fill: rgba(255, 208, 60, 0.12);
+  animation: pulse-glow 2s ease-in-out infinite;
+}
+
+.bp.lit-soft {
+  stroke: rgba(255, 208, 60, 0.6);
+  fill: rgba(255, 208, 60, 0.06);
+  animation: pulse-soft 3s ease-in-out infinite;
+}
+
+@keyframes pulse-glow {
+  0%, 100% { opacity: 1; filter: drop-shadow(0 0 6px rgba(255,208,60,0.8)); }
+  50% { opacity: 0.65; filter: drop-shadow(0 0 12px rgba(255,208,60,0.5)); }
+}
+
+@keyframes pulse-soft {
+  0%, 100% { opacity: 0.7; }
+  50% { opacity: 0.4; }
+}
+
+/* Breathing animation on belly */
+@keyframes belly-breathe {
+  0%, 100% { transform: scale(1); }
+  40% { transform: scale(1.05, 1.04); }
+}
+
+.breathing-belly {
+  transform-origin: 200px 265px;
+  animation: belly-breathe 6s ease-in-out infinite;
+}
+
+/* Wiggle animation */
+@keyframes wiggle {
+  0%, 100% { transform: translateY(0); }
+  25% { transform: translateY(-3px); }
+  75% { transform: translateY(3px); }
+}
+
+/* Rotate animation */
+@keyframes spin-cw { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes spin-ccw { from { transform: rotate(0deg); } to { transform: rotate(-360deg); } }
+
+.wiggling { animation: wiggle 0.4s ease-in-out infinite; }
+.rotating-cw { animation: spin-cw 2s linear infinite; transform-origin: center; }
+.rotating-ccw { animation: spin-ccw 2s linear infinite; transform-origin: center; }
+
+/* Figure position transitions */
+#figure-group {
+  transition: transform 2.5s cubic-bezier(0.4, 0, 0.2, 1);
+  transform-origin: 200px 430px;
+}
+
+/* Arms stretch upward */
+#right-arm-g, #left-arm-g {
+  transition: transform 2.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* === NARRATION AREA === */
+#narration {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 18px 40px 28px;
+  background: linear-gradient(transparent, rgba(6,6,26,0.97) 35%);
+  text-align: center;
+  min-height: 130px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+#section-label {
+  font-size: 0.68rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: rgba(255, 208, 60, 0.55);
+  font-style: normal;
+  min-height: 16px;
+}
+
+#narration-text {
+  font-size: 1.2rem;
+  line-height: 1.75;
+  color: rgba(255, 255, 255, 0.88);
+  max-width: 680px;
+  font-style: italic;
+  transition: opacity 0.7s ease;
+  letter-spacing: 0.025em;
+  min-height: 60px;
+}
+
+/* === CONTROLS === */
+#controls {
+  position: fixed;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: rgba(255,255,255,0.04);
+  padding: 9px 20px;
+  border-radius: 30px;
+  border: 1px solid rgba(255,255,255,0.07);
+  backdrop-filter: blur(12px);
+  z-index: 100;
+}
+
+#play-btn {
+  background: rgba(255, 208, 60, 0.15);
+  border: 1px solid rgba(255, 208, 60, 0.4);
+  color: #ffd060;
+  padding: 7px 20px;
+  border-radius: 20px;
+  cursor: pointer;
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  transition: background 0.3s, transform 0.1s;
+  font-family: inherit;
+}
+#play-btn:hover { background: rgba(255, 208, 60, 0.25); }
+#play-btn:active { transform: scale(0.97); }
+
+#progress-bar {
+  width: 180px;
+  height: 2px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+#progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, rgba(255,208,60,0.5), rgba(255,208,60,0.9));
+  width: 0%;
+  transition: width 0.8s linear;
+}
+
+#timer {
+  font-size: 0.75rem;
+  color: rgba(255,255,255,0.35);
+  min-width: 38px;
+}
+
+/* Gender toggle */
+#gender-toggle {
+  font-size: 0.75rem;
+  color: rgba(255,255,255,0.4);
+  cursor: pointer;
+  padding: 4px 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,0.1);
+  background: transparent;
+  letter-spacing: 0.08em;
+  transition: color 0.3s, border-color 0.3s;
+  font-family: inherit;
+}
+#gender-toggle:hover { color: rgba(255,255,255,0.7); border-color: rgba(255,255,255,0.2); }
+
+/* Hint text */
+#hint {
+  position: fixed;
+  bottom: 145px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.7rem;
+  color: rgba(255,255,255,0.2);
+  letter-spacing: 0.1em;
+  pointer-events: none;
+  transition: opacity 1s;
+}
+
+/* Stars background */
+#stars {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.star {
+  position: absolute;
+  background: #fff;
+  border-radius: 50%;
+  animation: twinkle var(--d) ease-in-out infinite;
+  opacity: 0;
+}
+@keyframes twinkle {
+  0%, 100% { opacity: 0; }
+  50% { opacity: var(--max-op); }
+}
+</style>
+</head>
+<body>
+
+<div id="stars"></div>
+<div id="bg-glow"></div>
+
+<div id="app">
+  <div id="controls">
+    <button id="play-btn" onclick="togglePlay()">▶ BEGIN</button>
+    <div id="progress-bar"><div id="progress-fill"></div></div>
+    <span id="timer">0:00</span>
+    <button id="gender-toggle" onclick="toggleGender()">♂ / ♀</button>
+  </div>
+
+  <div id="figure-container">
+    <svg id="figure-svg" viewBox="-30 0 460 870" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <filter id="glow-filter" x="-40%" y="-40%" width="180%" height="180%">
+          <feGaussianBlur stdDeviation="5" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+        <filter id="body-glow" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="3" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+
+      <g id="figure-group">
+
+        <!-- ══════════════════════════════════ -->
+        <!-- HEAD                               -->
+        <!-- ══════════════════════════════════ -->
+        <g id="head-g">
+          <ellipse id="head" class="bp" cx="200" cy="72" rx="44" ry="52" stroke-width="2.5"/>
+
+          <!-- Crown -->
+          <path id="crown" class="bp" d="M 168,28 Q 200,14 232,28" fill="none" stroke-width="1.5"/>
+          <!-- Forehead -->
+          <path id="forehead" class="bp" d="M 164,42 Q 200,30 236,42" fill="none" stroke-width="1.5"/>
+          <!-- Jaw -->
+          <path id="jaw" class="bp" d="M 162,78 Q 164,108 200,116 Q 236,108 238,78" fill="none" stroke-width="1.5"/>
+          <!-- Right ear -->
+          <path id="right-ear" class="bp" d="M 244,62 Q 252,72 244,84" fill="none" stroke-width="2"/>
+          <!-- Left ear -->
+          <path id="left-ear" class="bp" d="M 156,62 Q 148,72 156,84" fill="none" stroke-width="2"/>
+          <!-- Right eyebrow -->
+          <path id="right-eyebrow" class="bp" d="M 210,56 Q 223,51 235,54" fill="none" stroke-width="1.5"/>
+          <!-- Left eyebrow -->
+          <path id="left-eyebrow" class="bp" d="M 190,56 Q 177,51 165,54" fill="none" stroke-width="1.5"/>
+          <!-- Brow space -->
+          <circle id="brow-space" class="bp" cx="200" cy="58" r="5" stroke-width="1.2"/>
+          <!-- Right eyelid -->
+          <path id="right-eyelid" class="bp" d="M 210,64 Q 223,60 235,64" fill="none" stroke-width="1.5"/>
+          <!-- Left eyelid -->
+          <path id="left-eyelid" class="bp" d="M 190,64 Q 177,60 165,64" fill="none" stroke-width="1.5"/>
+          <!-- Right cheek -->
+          <ellipse id="right-cheek" class="bp" cx="228" cy="77" rx="10" ry="8" stroke-width="1"/>
+          <!-- Left cheek -->
+          <ellipse id="left-cheek" class="bp" cx="172" cy="77" rx="10" ry="8" stroke-width="1"/>
+          <!-- Right nostril -->
+          <path id="right-nostril" class="bp" d="M 204,84 Q 209,87 207,91" fill="none" stroke-width="1.5"/>
+          <!-- Left nostril -->
+          <path id="left-nostril" class="bp" d="M 196,84 Q 191,87 193,91" fill="none" stroke-width="1.5"/>
+          <!-- Upper lip -->
+          <path id="upper-lip" class="bp" d="M 185,97 Q 200,92 215,97" fill="none" stroke-width="1.5"/>
+          <!-- Lower lip -->
+          <path id="lower-lip" class="bp" d="M 185,97 Q 200,105 215,97" fill="none" stroke-width="1.5"/>
+          <!-- Chin -->
+          <path id="chin" class="bp" d="M 192,110 Q 200,116 208,110" fill="none" stroke-width="1.5"/>
+        </g>
+
+        <!-- ══════════════════════════════════ -->
+        <!-- NECK                               -->
+        <!-- ══════════════════════════════════ -->
+        <path id="neck" class="bp" d="M 186,120 L 184,144 L 216,144 L 214,120 Z" stroke-width="2"/>
+
+        <!-- ══════════════════════════════════ -->
+        <!-- TORSO                              -->
+        <!-- ══════════════════════════════════ -->
+        <g id="torso-g">
+          <!-- Main torso outline -->
+          <path id="torso" class="bp"
+            d="M 140,150 Q 118,165 116,205 Q 113,265 116,315 Q 118,345 140,362 Q 165,378 200,380 Q 235,378 260,362 Q 282,345 284,315 Q 287,265 284,205 Q 282,165 260,150 Z"
+            stroke-width="2.5"/>
+
+          <!-- Right collarbone -->
+          <path id="right-collarbone" class="bp" d="M 214,147 Q 244,150 264,162" fill="none" stroke-width="1.8"/>
+          <!-- Left collarbone -->
+          <path id="left-collarbone" class="bp" d="M 186,147 Q 156,150 136,162" fill="none" stroke-width="1.8"/>
+
+          <!-- Right chest -->
+          <path id="right-chest" class="bp"
+            d="M 205,160 Q 255,168 270,198 Q 258,220 216,212 Q 205,200 204,182 Z"
+            stroke-width="1.5"/>
+          <!-- Left chest -->
+          <path id="left-chest" class="bp"
+            d="M 195,160 Q 145,168 130,198 Q 142,220 184,212 Q 195,200 196,182 Z"
+            stroke-width="1.5"/>
+
+          <!-- Chest center line -->
+          <path id="chest-center" class="bp" d="M 198,156 L 202,156 L 202,205 L 198,205 Z" stroke-width="1"/>
+
+          <!-- Heart -->
+          <circle id="heart" class="bp" cx="184" cy="188" r="20" stroke-width="1.5"/>
+
+          <!-- Belly / abdomen -->
+          <ellipse id="belly" class="bp" cx="200" cy="268" rx="70" ry="52" stroke-width="1.8"/>
+          <!-- Navel -->
+          <circle id="navel" class="bp" cx="200" cy="268" r="6" stroke-width="1.5"/>
+          <!-- Lower belly -->
+          <path id="lower-belly" class="bp" d="M 132,300 Q 165,318 200,320 Q 235,318 268,300" fill="none" stroke-width="1.5"/>
+
+          <!-- Right waist -->
+          <path id="right-waist" class="bp" d="M 268,238 Q 284,255 284,280" fill="none" stroke-width="1.8"/>
+          <!-- Left waist -->
+          <path id="left-waist" class="bp" d="M 132,238 Q 116,255 116,280" fill="none" stroke-width="1.8"/>
+
+          <!-- Back elements (hidden by default, revealed during back scan) -->
+          <ellipse id="right-shoulder-blade" class="bp" cx="252" cy="198" rx="27" ry="32" stroke-width="1.2" opacity="0"/>
+          <ellipse id="left-shoulder-blade" class="bp" cx="148" cy="198" rx="27" ry="32" stroke-width="1.2" opacity="0"/>
+          <path id="upper-back" class="bp"
+            d="M 148,164 Q 200,157 252,164 Q 272,188 270,218 Q 200,212 130,218 Q 128,188 148,164 Z"
+            stroke-width="1" opacity="0"/>
+          <path id="middle-back" class="bp"
+            d="M 126,220 Q 200,214 274,220 L 274,270 Q 200,264 126,270 Z"
+            stroke-width="1" opacity="0"/>
+          <path id="lower-back" class="bp"
+            d="M 126,272 Q 200,267 274,272 Q 278,315 272,345 Q 200,350 128,345 Q 122,315 126,272 Z"
+            stroke-width="1" opacity="0"/>
+        </g>
+
+        <!-- ══════════════════════════════════ -->
+        <!-- PELVIS / HIPS                      -->
+        <!-- ══════════════════════════════════ -->
+        <g id="pelvis-g">
+          <ellipse id="pelvis" class="bp" cx="200" cy="398" rx="82" ry="33" stroke-width="2"/>
+          <ellipse id="right-hip" class="bp" cx="258" cy="398" rx="30" ry="24" stroke-width="1.5"/>
+          <ellipse id="left-hip" class="bp" cx="142" cy="398" rx="30" ry="24" stroke-width="1.5"/>
+          <!-- Buttocks (back scan) -->
+          <ellipse id="right-buttock" class="bp" cx="252" cy="400" rx="30" ry="24" stroke-width="1.2" opacity="0"/>
+          <ellipse id="left-buttock" class="bp" cx="148" cy="400" rx="30" ry="24" stroke-width="1.2" opacity="0"/>
+        </g>
+
+        <!-- ══════════════════════════════════ -->
+        <!-- RIGHT ARM (figure's right)         -->
+        <!-- ══════════════════════════════════ -->
+        <g id="right-arm-g">
+          <!-- Shoulder -->
+          <ellipse id="right-shoulder" class="bp" cx="276" cy="162" rx="20" ry="20" stroke-width="2"/>
+          <!-- Armpit -->
+          <path id="right-armpit" class="bp" d="M 278,172 Q 292,183 292,200" fill="none" stroke-width="1.8"/>
+          <!-- Upper arm -->
+          <path id="right-upper-arm" class="bp"
+            d="M 282,156 Q 318,168 338,200 Q 330,210 320,208 Q 300,185 274,174 Z"
+            stroke-width="1.8"/>
+          <!-- Elbow -->
+          <ellipse id="right-elbow" class="bp" cx="340" cy="214" rx="15" ry="13" stroke-width="1.5"/>
+          <!-- Forearm -->
+          <path id="right-forearm" class="bp"
+            d="M 348,206 Q 374,232 385,268 Q 376,275 368,274 Q 358,246 328,218 Z"
+            stroke-width="1.8"/>
+          <!-- Wrist -->
+          <ellipse id="right-wrist" class="bp" cx="387" cy="278" rx="13" ry="11" stroke-width="1.5"/>
+          <!-- Hand -->
+          <ellipse id="right-hand" class="bp" cx="392" cy="298" rx="19" ry="16" stroke-width="1.5"/>
+          <!-- Thumb -->
+          <path id="right-thumb" class="bp" d="M 376,293 Q 368,282 370,270 Q 377,267 382,275 Z" stroke-width="1.5"/>
+          <!-- Index finger -->
+          <path id="right-index" class="bp" d="M 386,282 Q 390,268 399,266 Q 403,272 400,283 Z" stroke-width="1.2"/>
+          <!-- Middle finger -->
+          <path id="right-middle" class="bp" d="M 394,283 Q 400,268 410,268 Q 413,275 408,284 Z" stroke-width="1.2"/>
+          <!-- Ring finger -->
+          <path id="right-ring" class="bp" d="M 400,288 Q 408,275 416,276 Q 418,283 412,290 Z" stroke-width="1.2"/>
+          <!-- Little finger -->
+          <path id="right-little" class="bp" d="M 404,295 Q 412,284 419,287 Q 420,294 413,299 Z" stroke-width="1.2"/>
+        </g>
+
+        <!-- ══════════════════════════════════ -->
+        <!-- LEFT ARM (figure's left)           -->
+        <!-- ══════════════════════════════════ -->
+        <g id="left-arm-g">
+          <!-- Shoulder -->
+          <ellipse id="left-shoulder" class="bp" cx="124" cy="162" rx="20" ry="20" stroke-width="2"/>
+          <!-- Armpit -->
+          <path id="left-armpit" class="bp" d="M 122,172 Q 108,183 108,200" fill="none" stroke-width="1.8"/>
+          <!-- Upper arm -->
+          <path id="left-upper-arm" class="bp"
+            d="M 118,156 Q 82,168 62,200 Q 70,210 80,208 Q 100,185 126,174 Z"
+            stroke-width="1.8"/>
+          <!-- Elbow -->
+          <ellipse id="left-elbow" class="bp" cx="60" cy="214" rx="15" ry="13" stroke-width="1.5"/>
+          <!-- Forearm -->
+          <path id="left-forearm" class="bp"
+            d="M 52,206 Q 26,232 15,268 Q 24,275 32,274 Q 42,246 72,218 Z"
+            stroke-width="1.8"/>
+          <!-- Wrist -->
+          <ellipse id="left-wrist" class="bp" cx="13" cy="278" rx="13" ry="11" stroke-width="1.5"/>
+          <!-- Hand -->
+          <ellipse id="left-hand" class="bp" cx="8" cy="298" rx="19" ry="16" stroke-width="1.5"/>
+          <!-- Thumb -->
+          <path id="left-thumb" class="bp" d="M 24,293 Q 32,282 30,270 Q 23,267 18,275 Z" stroke-width="1.5"/>
+          <!-- Index finger -->
+          <path id="left-index" class="bp" d="M 14,282 Q 10,268 1,266 Q -3,272 0,283 Z" stroke-width="1.2"/>
+          <!-- Middle finger -->
+          <path id="left-middle" class="bp" d="M 6,283 Q 0,268 -10,268 Q -13,275 -8,284 Z" stroke-width="1.2"/>
+          <!-- Ring finger -->
+          <path id="left-ring" class="bp" d="M 0,288 Q -8,275 -16,276 Q -18,283 -12,290 Z" stroke-width="1.2"/>
+          <!-- Little finger -->
+          <path id="left-little" class="bp" d="M -4,295 Q -12,284 -19,287 Q -20,294 -13,299 Z" stroke-width="1.2"/>
+        </g>
+
+        <!-- ══════════════════════════════════ -->
+        <!-- RIGHT LEG                          -->
+        <!-- ══════════════════════════════════ -->
+        <g id="right-leg-g">
+          <!-- Thigh (top surface) -->
+          <path id="right-thigh-top" class="bp" d="M 214,412 Q 240,418 248,442 Q 230,438 212,428 Z" stroke-width="1.2"/>
+          <!-- Thigh main -->
+          <path id="right-thigh" class="bp"
+            d="M 218,418 Q 244,428 252,490 Q 244,500 234,497 Q 226,448 212,432 Z"
+            stroke-width="2"/>
+          <!-- Kneecap -->
+          <ellipse id="right-kneecap" class="bp" cx="246" cy="508" rx="20" ry="16" stroke-width="1.5"/>
+          <!-- Back of knee -->
+          <path id="right-knee-back" class="bp" d="M 232,500 Q 248,506 264,500" fill="none" stroke-width="1.2" opacity="0"/>
+          <!-- Calf -->
+          <path id="right-calf" class="bp"
+            d="M 254,520 Q 264,572 260,632 Q 252,640 244,638 Q 246,576 238,526 Z"
+            stroke-width="2"/>
+          <!-- Back of right thigh -->
+          <path id="right-thigh-back" class="bp" d="M 220,420 Q 246,432 254,494" fill="none" stroke-width="1.8" opacity="0"/>
+          <!-- Back of right calf -->
+          <path id="right-calf-back" class="bp" d="M 254,520 Q 262,580 258,630" fill="none" stroke-width="1.8" opacity="0"/>
+          <!-- Ankle -->
+          <ellipse id="right-ankle" class="bp" cx="248" cy="642" rx="15" ry="11" stroke-width="1.5"/>
+          <!-- Heel -->
+          <ellipse id="right-heel" class="bp" cx="248" cy="658" rx="17" ry="11" stroke-width="1.5"/>
+          <!-- Foot / sole -->
+          <path id="right-foot" class="bp"
+            d="M 234,648 Q 230,680 238,700 Q 254,712 272,706 Q 284,690 276,668 Q 268,652 248,648 Z"
+            stroke-width="1.8"/>
+          <path id="right-sole" class="bp" d="M 232,690 Q 240,706 258,710 Q 272,706 278,694" fill="none" stroke-width="1.2"/>
+          <!-- Toes -->
+          <ellipse id="right-big-toe" class="bp" cx="238" cy="707" rx="9" ry="6" stroke-width="1.2"/>
+          <ellipse id="right-2nd-toe" class="bp" cx="250" cy="713" rx="7" ry="5" stroke-width="1.2"/>
+          <ellipse id="right-3rd-toe" class="bp" cx="261" cy="715" rx="7" ry="5" stroke-width="1.2"/>
+          <ellipse id="right-4th-toe" class="bp" cx="271" cy="713" rx="6" ry="5" stroke-width="1.2"/>
+          <ellipse id="right-5th-toe" class="bp" cx="280" cy="708" rx="5" ry="4" stroke-width="1.2"/>
+        </g>
+
+        <!-- ══════════════════════════════════ -->
+        <!-- LEFT LEG                           -->
+        <!-- ══════════════════════════════════ -->
+        <g id="left-leg-g">
+          <!-- Thigh (top surface) -->
+          <path id="left-thigh-top" class="bp" d="M 186,412 Q 160,418 152,442 Q 170,438 188,428 Z" stroke-width="1.2"/>
+          <!-- Thigh main -->
+          <path id="left-thigh" class="bp"
+            d="M 182,418 Q 156,428 148,490 Q 156,500 166,497 Q 174,448 188,432 Z"
+            stroke-width="2"/>
+          <!-- Kneecap -->
+          <ellipse id="left-kneecap" class="bp" cx="154" cy="508" rx="20" ry="16" stroke-width="1.5"/>
+          <!-- Back of knee -->
+          <path id="left-knee-back" class="bp" d="M 168,500 Q 152,506 136,500" fill="none" stroke-width="1.2" opacity="0"/>
+          <!-- Calf -->
+          <path id="left-calf" class="bp"
+            d="M 146,520 Q 136,572 140,632 Q 148,640 156,638 Q 154,576 162,526 Z"
+            stroke-width="2"/>
+          <!-- Back of left thigh -->
+          <path id="left-thigh-back" class="bp" d="M 180,420 Q 154,432 146,494" fill="none" stroke-width="1.8" opacity="0"/>
+          <!-- Back of left calf -->
+          <path id="left-calf-back" class="bp" d="M 146,520 Q 138,580 142,630" fill="none" stroke-width="1.8" opacity="0"/>
+          <!-- Ankle -->
+          <ellipse id="left-ankle" class="bp" cx="152" cy="642" rx="15" ry="11" stroke-width="1.5"/>
+          <!-- Heel -->
+          <ellipse id="left-heel" class="bp" cx="152" cy="658" rx="17" ry="11" stroke-width="1.5"/>
+          <!-- Foot / sole -->
+          <path id="left-foot" class="bp"
+            d="M 166,648 Q 170,680 162,700 Q 146,712 128,706 Q 116,690 124,668 Q 132,652 152,648 Z"
+            stroke-width="1.8"/>
+          <path id="left-sole" class="bp" d="M 168,690 Q 160,706 142,710 Q 128,706 122,694" fill="none" stroke-width="1.2"/>
+          <!-- Toes -->
+          <ellipse id="left-big-toe" class="bp" cx="162" cy="707" rx="9" ry="6" stroke-width="1.2"/>
+          <ellipse id="left-2nd-toe" class="bp" cx="150" cy="713" rx="7" ry="5" stroke-width="1.2"/>
+          <ellipse id="left-3rd-toe" class="bp" cx="139" cy="715" rx="7" ry="5" stroke-width="1.2"/>
+          <ellipse id="left-4th-toe" class="bp" cx="129" cy="713" rx="6" ry="5" stroke-width="1.2"/>
+          <ellipse id="left-5th-toe" class="bp" cx="120" cy="708" rx="5" ry="4" stroke-width="1.2"/>
+        </g>
+
+      </g><!-- /figure-group -->
+    </svg>
+  </div>
+
+  <div id="narration">
+    <div id="section-label"></div>
+    <div id="narration-text">Press Begin to start your Yoga Nidra practice.</div>
+  </div>
+</div>
+
+<div id="hint">SPACE to play/pause</div>
+
+<script>
+// ============================================================
+// STARS
+// ============================================================
+(function createStars() {
+  const c = document.getElementById('stars');
+  for (let i = 0; i < 80; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() * 2 + 0.5;
+    const delay = Math.random() * 6;
+    const dur = 3 + Math.random() * 5;
+    const op = 0.1 + Math.random() * 0.35;
+    s.style.cssText = `
+      width:${size}px; height:${size}px;
+      top:${Math.random() * 100}%;
+      left:${Math.random() * 100}%;
+      --d:${dur}s; --max-op:${op};
+      animation-delay:${delay}s;
+    `;
+    c.appendChild(s);
+  }
+})();
+
+// ============================================================
+// TIMELINE BUILDER
+// ============================================================
+let t = 0;
+const scenes = [];
+
+function add(duration, text, section = '', highlight = [], opts = {}) {
+  scenes.push({ t, duration, text, section, highlight, ...opts });
+  t += duration;
+}
+
+// ─── OPENING ────────────────────────────────────────────────
+add(3,  'Welcome.', 'OPENING — SETTLING IN');
+add(5,  'Find your way to lying down now. Let your body be fully supported.', 'OPENING — SETTLING IN');
+add(5,  'Allow your arms to rest a little away from your sides, palms turned gently upward.', 'OPENING — SETTLING IN');
+add(3,  'Let your feet fall naturally apart. Close your eyes.', 'OPENING — SETTLING IN');
+add(10, '', 'OPENING — SETTLING IN');
+add(5,  "You don't need to do anything right now. You don't need to go anywhere.", 'OPENING — SETTLING IN');
+add(4,  'This time is entirely yours.', 'OPENING — SETTLING IN');
+add(4,  'Take a long, slow breath in through your nose...', 'OPENING — SETTLING IN', [], { breathing: true });
+add(4,  '', '', [], { breathing: true });
+add(3,  '...and let it go.', '', [], { breathing: true });
+add(4,  '', '', [], { breathing: true });
+add(3,  'Again — breathe in...', '', [], { breathing: true });
+add(4,  '', '', [], { breathing: true });
+add(3,  '...and release.', '', [], { breathing: true });
+add(4,  '', '', [], { breathing: true });
+add(3,  'One more time — a deep breath in...', '', [], { breathing: true });
+add(5,  '', '', [], { breathing: true });
+add(4,  '...and a long, slow exhale.', '', [], { breathing: true });
+add(6,  '', '', [], { breathing: true });
+add(5,  "Let your breathing return to its own natural rhythm now.", '', [], { breathing: false });
+add(4,  "You don't need to control it. Just let it breathe you.", '');
+add(15, '', '');
+
+// ─── BODY SCAN — RIGHT SIDE ──────────────────────────────────
+add(6,  'Now we begin a gentle rotation of awareness through the body.', 'BODY SCAN');
+add(5,  'Simply hear each part named and bring your attention there — softly, without effort.', 'BODY SCAN');
+add(5,  "You don't need to move. You don't need to do anything except notice.", 'BODY SCAN');
+add(3,  'Right side of the body first.', 'BODY SCAN', [], { clearAll: true });
+
+add(3,  'Right thumb...', 'BODY SCAN — RIGHT SIDE', ['right-thumb'], { clearAll: true });
+add(3,  '...index finger...', 'BODY SCAN — RIGHT SIDE', ['right-index']);
+add(3,  '...middle finger...', 'BODY SCAN — RIGHT SIDE', ['right-middle']);
+add(3,  '...ring finger...', 'BODY SCAN — RIGHT SIDE', ['right-ring']);
+add(3,  '...little finger...', 'BODY SCAN — RIGHT SIDE', ['right-little']);
+add(4,  '...the whole right hand...', 'BODY SCAN — RIGHT SIDE',
+  ['right-hand','right-thumb','right-index','right-middle','right-ring','right-little'], { clearAll: true });
+add(3,  '...right wrist...', 'BODY SCAN — RIGHT SIDE', ['right-wrist'], { clearAll: true });
+add(3,  '...forearm...', 'BODY SCAN — RIGHT SIDE', ['right-forearm'], { clearAll: true });
+add(3,  '...elbow...', 'BODY SCAN — RIGHT SIDE', ['right-elbow'], { clearAll: true });
+add(3,  '...upper arm...', 'BODY SCAN — RIGHT SIDE', ['right-upper-arm'], { clearAll: true });
+add(4,  '...right shoulder...', 'BODY SCAN — RIGHT SIDE', ['right-shoulder'], { clearAll: true });
+add(3,  '...right armpit...', 'BODY SCAN — RIGHT SIDE', ['right-armpit'], { clearAll: true });
+add(4,  '...the right side of the chest...', 'BODY SCAN — RIGHT SIDE', ['right-chest'], { clearAll: true });
+add(3,  '...right side of the waist...', 'BODY SCAN — RIGHT SIDE', ['right-waist'], { clearAll: true });
+add(3,  '...right hip...', 'BODY SCAN — RIGHT SIDE', ['right-hip'], { clearAll: true });
+add(3,  '...right thigh...', 'BODY SCAN — RIGHT SIDE', ['right-thigh'], { clearAll: true });
+add(3,  '...right kneecap...', 'BODY SCAN — RIGHT SIDE', ['right-kneecap'], { clearAll: true });
+add(3,  '...back of the right knee...', 'BODY SCAN — RIGHT SIDE', ['right-kneecap'], { clearAll: true });
+add(3,  '...right calf...', 'BODY SCAN — RIGHT SIDE', ['right-calf'], { clearAll: true });
+add(3,  '...right ankle...', 'BODY SCAN — RIGHT SIDE', ['right-ankle'], { clearAll: true });
+add(3,  '...right heel...', 'BODY SCAN — RIGHT SIDE', ['right-heel'], { clearAll: true });
+add(4,  '...the sole of the right foot...', 'BODY SCAN — RIGHT SIDE', ['right-foot','right-sole'], { clearAll: true });
+add(5,  '...right big toe... second toe... third toe... fourth toe... fifth toe.',
+  'BODY SCAN — RIGHT SIDE',
+  ['right-big-toe','right-2nd-toe','right-3rd-toe','right-4th-toe','right-5th-toe'], { clearAll: true });
+add(8,  'The entire right side of the body...', 'BODY SCAN — RIGHT SIDE',
+  ['right-thumb','right-hand','right-wrist','right-forearm','right-elbow','right-upper-arm',
+   'right-shoulder','right-chest','right-waist','right-hip','right-thigh','right-kneecap',
+   'right-calf','right-ankle','right-heel','right-foot'], { clearAll: true });
+
+// ─── BODY SCAN — LEFT SIDE ───────────────────────────────────
+add(3,  'Left side now.', 'BODY SCAN — LEFT SIDE', [], { clearAll: true });
+add(3,  'Left thumb...', 'BODY SCAN — LEFT SIDE', ['left-thumb'], { clearAll: true });
+add(3,  '...index finger...', 'BODY SCAN — LEFT SIDE', ['left-index']);
+add(3,  '...middle finger...', 'BODY SCAN — LEFT SIDE', ['left-middle']);
+add(3,  '...ring finger...', 'BODY SCAN — LEFT SIDE', ['left-ring']);
+add(3,  '...little finger...', 'BODY SCAN — LEFT SIDE', ['left-little']);
+add(4,  '...the whole left hand...', 'BODY SCAN — LEFT SIDE',
+  ['left-hand','left-thumb','left-index','left-middle','left-ring','left-little'], { clearAll: true });
+add(3,  '...left wrist...', 'BODY SCAN — LEFT SIDE', ['left-wrist'], { clearAll: true });
+add(3,  '...forearm...', 'BODY SCAN — LEFT SIDE', ['left-forearm'], { clearAll: true });
+add(3,  '...elbow...', 'BODY SCAN — LEFT SIDE', ['left-elbow'], { clearAll: true });
+add(3,  '...upper arm...', 'BODY SCAN — LEFT SIDE', ['left-upper-arm'], { clearAll: true });
+add(4,  '...left shoulder...', 'BODY SCAN — LEFT SIDE', ['left-shoulder'], { clearAll: true });
+add(3,  '...left armpit...', 'BODY SCAN — LEFT SIDE', ['left-armpit'], { clearAll: true });
+add(4,  '...the left side of the chest...', 'BODY SCAN — LEFT SIDE', ['left-chest'], { clearAll: true });
+add(3,  '...left side of the waist...', 'BODY SCAN — LEFT SIDE', ['left-waist'], { clearAll: true });
+add(3,  '...left hip...', 'BODY SCAN — LEFT SIDE', ['left-hip'], { clearAll: true });
+add(3,  '...left thigh...', 'BODY SCAN — LEFT SIDE', ['left-thigh'], { clearAll: true });
+add(3,  '...left kneecap...', 'BODY SCAN — LEFT SIDE', ['left-kneecap'], { clearAll: true });
+add(3,  '...back of the left knee...', 'BODY SCAN — LEFT SIDE', ['left-kneecap'], { clearAll: true });
+add(3,  '...left calf...', 'BODY SCAN — LEFT SIDE', ['left-calf'], { clearAll: true });
+add(3,  '...left ankle...', 'BODY SCAN — LEFT SIDE', ['left-ankle'], { clearAll: true });
+add(3,  '...left heel...', 'BODY SCAN — LEFT SIDE', ['left-heel'], { clearAll: true });
+add(4,  '...the sole of the left foot...', 'BODY SCAN — LEFT SIDE', ['left-foot','left-sole'], { clearAll: true });
+add(5,  '...left big toe... second toe... third toe... fourth toe... fifth toe.',
+  'BODY SCAN — LEFT SIDE',
+  ['left-big-toe','left-2nd-toe','left-3rd-toe','left-4th-toe','left-5th-toe'], { clearAll: true });
+add(8,  'The entire left side of the body.', 'BODY SCAN — LEFT SIDE',
+  ['left-thumb','left-hand','left-wrist','left-forearm','left-elbow','left-upper-arm',
+   'left-shoulder','left-chest','left-waist','left-hip','left-thigh','left-kneecap',
+   'left-calf','left-ankle','left-heel','left-foot'], { clearAll: true });
+
+// ─── BODY SCAN — BACK ────────────────────────────────────────
+add(3,  'The back of the body.', 'BODY SCAN — BACK', [], { clearAll: true, showBack: true });
+add(3,  'Right shoulder blade...', 'BODY SCAN — BACK', ['right-shoulder-blade'], { clearAll: true });
+add(3,  '...left shoulder blade...', 'BODY SCAN — BACK', ['left-shoulder-blade']);
+add(4,  '...the whole upper back...', 'BODY SCAN — BACK', ['upper-back'], { clearAll: true });
+add(4,  '...middle back...', 'BODY SCAN — BACK', ['middle-back'], { clearAll: true });
+add(4,  '...lower back...', 'BODY SCAN — BACK', ['lower-back'], { clearAll: true });
+add(4,  '...the right buttock... the left buttock...', 'BODY SCAN — BACK', ['right-buttock','left-buttock'], { clearAll: true });
+add(4,  '...the back of the right thigh... the back of the left thigh...', 'BODY SCAN — BACK',
+  ['right-thigh-back','left-thigh-back'], { clearAll: true });
+add(4,  '...the back of the right calf... the back of the left calf...', 'BODY SCAN — BACK',
+  ['right-calf-back','left-calf-back'], { clearAll: true });
+add(6,  '...both heels pressing gently into the surface below.', 'BODY SCAN — BACK',
+  ['right-heel','left-heel'], { clearAll: true });
+
+// ─── BODY SCAN — FRONT ───────────────────────────────────────
+add(6,  'The front of the body.', 'BODY SCAN — FRONT', [], { clearAll: true, showBack: false });
+add(4,  'Right collarbone... left collarbone...', 'BODY SCAN — FRONT',
+  ['right-collarbone','left-collarbone'], { clearAll: true });
+add(4,  '...the centre of the chest...', 'BODY SCAN — FRONT', ['chest-center'], { clearAll: true });
+add(5,  '...the heart...', 'BODY SCAN — FRONT', ['heart'], { clearAll: true });
+add(5,  '...the belly rising and falling with the breath...', 'BODY SCAN — FRONT',
+  ['belly'], { clearAll: true, breathing: true });
+add(4,  '...the navel... the lower belly...', 'BODY SCAN — FRONT', ['navel','lower-belly'], { clearAll: true });
+add(6,  '...the hips... the tops of both thighs.', 'BODY SCAN — FRONT',
+  ['right-hip','left-hip','right-thigh-top','left-thigh-top'], { clearAll: true });
+
+// ─── BODY SCAN — FACE ────────────────────────────────────────
+add(4,  'The face.', 'BODY SCAN — FACE', [], { clearAll: true, breathing: false });
+add(4,  'The forehead — wide, smooth, at ease.', 'BODY SCAN — FACE', ['forehead'], { clearAll: true });
+add(4,  'The right eyebrow... the left eyebrow...', 'BODY SCAN — FACE',
+  ['right-eyebrow','left-eyebrow'], { clearAll: true });
+add(5,  '...the space between the eyebrows...', 'BODY SCAN — FACE', ['brow-space'], { clearAll: true });
+add(4,  '...the right eyelid... the left eyelid...', 'BODY SCAN — FACE',
+  ['right-eyelid','left-eyelid'], { clearAll: true });
+add(4,  '...the right cheek... the left cheek...', 'BODY SCAN — FACE',
+  ['right-cheek','left-cheek'], { clearAll: true });
+add(4,  '...the right nostril... the left nostril...', 'BODY SCAN — FACE',
+  ['right-nostril','left-nostril'], { clearAll: true });
+add(4,  '...the upper lip... the lower lip...', 'BODY SCAN — FACE',
+  ['upper-lip','lower-lip'], { clearAll: true });
+add(3,  '...the chin...', 'BODY SCAN — FACE', ['chin'], { clearAll: true });
+add(5,  '...the jaw — let the jaw soften and release...', 'BODY SCAN — FACE', ['jaw'], { clearAll: true });
+add(4,  '...the right ear... the left ear...', 'BODY SCAN — FACE',
+  ['right-ear','left-ear'], { clearAll: true });
+add(8,  '...the crown of the head.', 'BODY SCAN — FACE', ['crown'], { clearAll: true });
+
+// ─── WHOLE BODY ───────────────────────────────────────────────
+add(5,  'The whole body.', 'BODY SCAN', [], { clearAll: true });
+add(6,  'The whole body, from the crown of the head to the tips of the toes, lying here, completely at rest.',
+  'BODY SCAN',
+  ['head','neck','torso','right-upper-arm','right-forearm','right-hand',
+   'left-upper-arm','left-forearm','left-hand',
+   'right-thigh','right-calf','right-foot','left-thigh','left-calf','left-foot'], { clearAll: true });
+add(15, '', 'BODY SCAN', [], {});
+
+// ─── BREATH AWARENESS ────────────────────────────────────────
+add(5,  'Now simply rest your awareness on the breath.', 'BREATH AWARENESS',
+  ['belly'], { clearAll: true, breathing: true });
+add(5,  "Don't shape it. Don't deepen it. Just notice the natural, effortless rise of the belly as you breathe in...",
+  'BREATH AWARENESS', ['belly'], { breathing: true });
+add(5,  '...and the soft fall as you breathe out.', 'BREATH AWARENESS', ['belly'], { breathing: true });
+add(5,  'Breathing in...', 'BREATH AWARENESS', ['belly'], { breathing: true });
+add(6,  '...breathing out.', 'BREATH AWARENESS', ['belly'], { breathing: true });
+add(6,  'Notice the slight pause at the top of the inhale — that still moment of fullness.',
+  'BREATH AWARENESS', ['belly'], { breathing: true });
+add(6,  'And the slight pause at the end of the exhale — that quiet, empty space.',
+  'BREATH AWARENESS', ['belly'], { breathing: true });
+add(5,  'You are completely safe here.', 'BREATH AWARENESS', [], { breathing: false });
+add(5,  'You can let go of everything you are holding — every thought, every task, every tension.',
+  'BREATH AWARENESS');
+add(4,  'Not forever. Just for now.', 'BREATH AWARENESS');
+add(10, '', 'BREATH AWARENESS');
+add(5,  'The breath continues on its own. You are simply the witness.', 'BREATH AWARENESS');
+add(5,  'With every exhale, feel the body grow heavier... more supported... more at rest.',
+  'BREATH AWARENESS', ['belly'], { breathing: true });
+add(20, '', 'BREATH AWARENESS');
+
+// ─── SANKALPA ────────────────────────────────────────────────
+add(6,  'Now, if you have an intention — a Sankalpa — bring it gently to the surface of your mind.',
+  'SANKALPA', [], { clearAll: true, breathing: false });
+add(8,  '', 'SANKALPA');
+add(6,  'A Sankalpa is a short, positive statement. Something true, or something you are moving toward.',
+  'SANKALPA');
+add(6,  '"I am at peace." "I am well and rested." "I am exactly where I need to be."', 'SANKALPA');
+add(4,  'Or perhaps you have your own.', 'SANKALPA');
+add(8,  '', 'SANKALPA');
+add(6,  'Whatever it is — hold it in your mind now. Say it to yourself slowly, three times, with full feeling.',
+  'SANKALPA', ['heart'], { clearAll: true });
+add(25, '', 'SANKALPA', ['heart']);
+add(5,  'Let it settle in. Plant it like a seed in fertile, still ground.', 'SANKALPA', ['heart']);
+add(15, '', 'SANKALPA', [], { clearAll: true });
+
+// ─── VISUALIZATION ───────────────────────────────────────────
+add(5,  'And now, as your body rests completely, let your awareness drift inward.', 'VISUALIZATION');
+add(8,  '', 'VISUALIZATION');
+add(8,  'Imagine you are standing at the edge of a still lake at dusk.', 'VISUALIZATION');
+add(6,  'The air is warm and quiet. The water is so calm it reflects the sky like a mirror —', 'VISUALIZATION');
+add(6,  'pale gold, soft blue, the first faint shimmer of stars.', 'VISUALIZATION');
+add(10, '', 'VISUALIZATION');
+add(6,  'You find a place to sit along the bank. The grass is soft beneath you.', 'VISUALIZATION');
+add(6,  'You hear nothing but the faintest breath of wind moving through the trees.', 'VISUALIZATION');
+add(10, '', 'VISUALIZATION');
+add(3,  'Look out across the lake.', 'VISUALIZATION');
+add(8,  '', 'VISUALIZATION');
+add(6,  'There is nothing you need to do here. Nowhere to be. No one expecting anything of you.', 'VISUALIZATION');
+add(10, '', 'VISUALIZATION');
+add(7,  'You watch the last of the light fading slowly across the water... warm amber dissolving into evening.', 'VISUALIZATION');
+add(12, '', 'VISUALIZATION');
+add(6,  'Your breath is slow. Your body is heavy. Your mind is like the surface of that lake —', 'VISUALIZATION');
+add(5,  'perfectly still. Perfectly clear.', 'VISUALIZATION');
+add(10, '', 'VISUALIZATION');
+add(8,  'If a thought arises, you simply notice it — like a leaf falling onto the water.', 'VISUALIZATION');
+add(6,  'It floats for a moment... and drifts away. The surface returns to stillness.', 'VISUALIZATION');
+add(12, '', 'VISUALIZATION');
+add(4,  'You rest here.', 'VISUALIZATION');
+add(40, '', 'VISUALIZATION');
+add(5,  'Simply being. Simply resting. Simply aware.', 'VISUALIZATION');
+add(20, '', 'VISUALIZATION');
+
+// ─── GENTLE RETURN ───────────────────────────────────────────
+add(5,  'Slowly now... gently... begin to let the scene fade.', 'GENTLE RETURN', [], { clearAll: true });
+add(8,  '', 'GENTLE RETURN');
+add(4,  'You are coming back.', 'GENTLE RETURN');
+add(6,  'Start by becoming aware of your breath again — the natural rise and fall of the chest and belly.',
+  'GENTLE RETURN', ['belly','chest-center'], { breathing: true });
+add(10, '', 'GENTLE RETURN', [], { breathing: true });
+add(5,  'Now the weight of the body — how it rests against the surface beneath you.', 'GENTLE RETURN', [], { breathing: false });
+add(5,  'The warmth of the room around you.', 'GENTLE RETURN');
+add(8,  '', 'GENTLE RETURN');
+add(5,  'Begin to deepen your breath... a little fuller on the inhale...', 'GENTLE RETURN', ['belly'], { breathing: true });
+add(5,  '', 'GENTLE RETURN', [], { breathing: true });
+add(4,  '...a little longer on the exhale.', 'GENTLE RETURN', [], { breathing: true });
+add(6,  '', 'GENTLE RETURN', [], { breathing: false });
+
+add(4,  'Gently wiggle your fingers...', 'GENTLE RETURN',
+  ['right-thumb','right-index','right-middle','right-ring','right-little',
+   'left-thumb','left-index','left-middle','left-ring','left-little'],
+  { clearAll: true, wiggleFingers: true });
+add(5,  '', 'GENTLE RETURN',
+  ['right-thumb','right-index','right-middle','right-ring','right-little',
+   'left-thumb','left-index','left-middle','left-ring','left-little'],
+  { wiggleFingers: true });
+
+add(4,  '...and your toes.', 'GENTLE RETURN',
+  ['right-big-toe','right-2nd-toe','right-3rd-toe','right-4th-toe','right-5th-toe',
+   'left-big-toe','left-2nd-toe','left-3rd-toe','left-4th-toe','left-5th-toe'],
+  { clearAll: true, wiggleToes: true });
+add(5,  '', 'GENTLE RETURN',
+  ['right-big-toe','right-2nd-toe','right-3rd-toe','right-4th-toe','right-5th-toe',
+   'left-big-toe','left-2nd-toe','left-3rd-toe','left-4th-toe','left-5th-toe'],
+  { wiggleToes: true });
+
+add(4,  'Let small movements return to the hands and feet.', 'GENTLE RETURN');
+add(8,  '', 'GENTLE RETURN');
+
+add(4,  'Roll your wrists in small slow circles...', 'GENTLE RETURN',
+  ['right-wrist','left-wrist'], { clearAll: true, rotateWrists: true });
+add(8,  '', 'GENTLE RETURN', ['right-wrist','left-wrist'], { rotateWrists: true });
+
+add(3,  '...and your ankles.', 'GENTLE RETURN',
+  ['right-ankle','left-ankle'], { clearAll: true, rotateAnkles: true });
+add(8,  '', 'GENTLE RETURN', ['right-ankle','left-ankle'], { rotateAnkles: true });
+
+add(5,  'Bring your arms above your head and stretch — a long, full-body stretch —', 'GENTLE RETURN',
+  [], { clearAll: true, stretch: true });
+add(8,  'reaching your fingertips away from your toes.', 'GENTLE RETURN', [], { stretch: true });
+add(4,  'And let go. Let the arms fall back down.', 'GENTLE RETURN', [], { unstretch: true });
+add(6,  '', 'GENTLE RETURN');
+
+add(6,  'When you feel ready, roll slowly onto your right side and rest here for a moment.',
+  'GENTLE RETURN', [], { rollRight: true });
+add(20, '', 'GENTLE RETURN', [], { rollRight: true });
+
+add(8,  'And slowly, gently, press yourself up to sitting. Take your time. There is no rush.',
+  'GENTLE RETURN', [], { seated: true });
+add(15, '', 'GENTLE RETURN', [], { seated: true });
+add(5,  'Sit quietly for a moment. Notice how you feel.', 'GENTLE RETURN', [], { seated: true });
+add(20, '', 'GENTLE RETURN', [], { seated: true });
+add(8,  'Carry this stillness with you — into the rest of your day, or into the rest of your night.',
+  'GENTLE RETURN', [], { seated: true });
+add(5,  'This practice is complete. Well done.', 'COMPLETE', [], { seated: true });
+
+const TOTAL_DURATION = t; // total seconds
+
+// ============================================================
+// PLAYBACK STATE
+// ============================================================
+let playing = false;
+let startEpoch = null;    // performance.now() when started
+let pausedAt = 0;          // seconds elapsed when paused
+let lastSceneIdx = -1;
+let rafId = null;
+let breathingOn = false;
+let stretchOn = false;
+
+// Ongoing animation intervals
+let wiggleTimer = null;
+let rotateWristTimer = null;
+let rotateAnkleTimer = null;
+const activeTimers = new Set();
+
+function clearActiveTimers() {
+  activeTimers.forEach(id => clearInterval(id));
+  activeTimers.clear();
+}
+
+// ============================================================
+// UI CONTROLS
+// ============================================================
+function togglePlay() {
+  if (playing) {
+    // Pause
+    playing = false;
+    pausedAt = elapsed();
+    cancelAnimationFrame(rafId);
+    document.getElementById('play-btn').textContent = '▶ RESUME';
+  } else {
+    // Play / Resume
+    playing = true;
+    startEpoch = performance.now() - pausedAt * 1000;
+    document.getElementById('play-btn').textContent = '⏸ PAUSE';
+    document.getElementById('hint').style.opacity = '0';
+    tick();
+  }
+}
+
+function elapsed() {
+  if (!startEpoch) return 0;
+  return (performance.now() - startEpoch) / 1000;
+}
+
+function toggleGender() {
+  // Subtle visual change — chest area shape toggle
+  const rc = document.getElementById('right-chest');
+  const lc = document.getElementById('left-chest');
+  if (!rc._feminine) {
+    rc._feminine = true;
+    rc.setAttribute('d', 'M 205,160 Q 258,168 274,200 Q 260,228 216,216 Q 204,202 204,180 Z');
+    lc.setAttribute('d', 'M 195,160 Q 142,168 126,200 Q 140,228 184,216 Q 196,202 196,180 Z');
+    document.getElementById('gender-toggle').textContent = '♀ / ♂';
+  } else {
+    rc._feminine = false;
+    rc.setAttribute('d', 'M 205,160 Q 255,168 270,198 Q 258,220 216,212 Q 205,200 204,182 Z');
+    lc.setAttribute('d', 'M 195,160 Q 145,168 130,198 Q 142,220 184,212 Q 195,200 196,182 Z');
+    document.getElementById('gender-toggle').textContent = '♂ / ♀';
+  }
+}
+
+// ============================================================
+// TICK LOOP
+// ============================================================
+function tick() {
+  if (!playing) return;
+  const e = elapsed();
+
+  // Update progress
+  const pct = Math.min(e / TOTAL_DURATION * 100, 100);
+  document.getElementById('progress-fill').style.width = pct + '%';
+
+  // Timer
+  const mins = Math.floor(e / 60);
+  const secs = Math.floor(e % 60);
+  document.getElementById('timer').textContent = `${mins}:${secs.toString().padStart(2, '0')}`;
+
+  // Find current scene
+  let si = 0;
+  for (let i = 0; i < scenes.length; i++) {
+    if (e >= scenes[i].t) si = i;
+    else break;
+  }
+
+  if (si !== lastSceneIdx) {
+    lastSceneIdx = si;
+    applyScene(scenes[si]);
+  }
+
+  // Continuous: breathing belly scale
+  if (breathingOn) {
+    const belly = document.getElementById('belly');
+    if (belly) {
+      const cycle = 6;
+      const phase = (e % cycle) / cycle;
+      const s = 1 + 0.045 * Math.sin(phase * Math.PI * 2);
+      belly.style.transform = `scale(${s})`;
+    }
+  }
+
+  if (e >= TOTAL_DURATION) {
+    playing = false;
+    document.getElementById('play-btn').textContent = '✓ COMPLETE';
+    return;
+  }
+
+  rafId = requestAnimationFrame(tick);
+}
+
+// ============================================================
+// SCENE APPLICATION
+// ============================================================
+function applyScene(scene) {
+  // Text fade
+  const textEl = document.getElementById('narration-text');
+  const secEl = document.getElementById('section-label');
+  textEl.style.opacity = '0';
+  setTimeout(() => {
+    textEl.textContent = scene.text || '';
+    secEl.textContent = scene.section || '';
+    textEl.style.opacity = '1';
+  }, 300);
+
+  // Clear highlights if requested
+  if (scene.clearAll) clearAllHighlights();
+
+  // Apply new highlights
+  if (scene.highlight && scene.highlight.length) {
+    scene.highlight.forEach(id => highlight(id));
+  }
+
+  // Back elements visibility
+  if (scene.showBack === true) setBackVisibility(true);
+  else if (scene.showBack === false) setBackVisibility(false);
+
+  // Breathing
+  if (typeof scene.breathing === 'boolean') {
+    breathingOn = scene.breathing;
+    const belly = document.getElementById('belly');
+    if (!breathingOn && belly) belly.style.transform = '';
+  }
+
+  // Position animations
+  if (scene.stretch) doStretch(true);
+  if (scene.unstretch) doStretch(false);
+  if (scene.rollRight) doRollRight();
+  if (scene.seated) doSeated();
+
+  // Micro-movements
+  if (scene.wiggleFingers) doWiggle('fingers');
+  if (scene.wiggleToes) doWiggle('toes');
+  if (scene.rotateWrists) doRotate('wrists');
+  if (scene.rotateAnkles) doRotate('ankles');
+
+  // Background glow per section
+  updateBgGlow(scene.section);
+}
+
+// ============================================================
+// HIGHLIGHTING
+// ============================================================
+const litParts = new Set();
+
+function highlight(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.classList.add('lit');
+  el.style.opacity = '1';
+  litParts.add(id);
+}
+
+function clearAllHighlights() {
+  litParts.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove('lit');
+  });
+  litParts.clear();
+}
+
+function setBackVisibility(show) {
+  const backIds = [
+    'right-shoulder-blade','left-shoulder-blade',
+    'upper-back','middle-back','lower-back',
+    'right-buttock','left-buttock',
+    'right-thigh-back','left-thigh-back',
+    'right-calf-back','left-calf-back',
+    'right-knee-back','left-knee-back'
+  ];
+  backIds.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.opacity = show ? '0.55' : '0';
+  });
+}
+
+// ============================================================
+// POSITION ANIMATIONS
+// ============================================================
+function doStretch(on) {
+  stretchOn = on;
+  const rg = document.getElementById('right-arm-g');
+  const lg = document.getElementById('left-arm-g');
+  if (!rg || !lg) return;
+
+  if (on) {
+    rg.style.transition = 'transform 2s ease-in-out';
+    lg.style.transition = 'transform 2s ease-in-out';
+    rg.style.transformOrigin = '276px 162px';
+    lg.style.transformOrigin = '124px 162px';
+    rg.style.transform = 'rotate(-75deg) translate(-15px, -30px)';
+    lg.style.transform = 'rotate(75deg) translate(15px, -30px)';
+  } else {
+    rg.style.transform = '';
+    lg.style.transform = '';
+  }
+}
+
+function doRollRight() {
+  const fg = document.getElementById('figure-group');
+  if (!fg) return;
+  fg.style.transition = 'transform 2.5s cubic-bezier(0.4,0,0.2,1)';
+  fg.style.transform = 'rotate(12deg) translateX(18px)';
+}
+
+function doSeated() {
+  const fg = document.getElementById('figure-group');
+  if (!fg) return;
+  fg.style.transition = 'transform 3s cubic-bezier(0.4,0,0.2,1)';
+  fg.style.transform = 'scale(0.72) translateY(80px)';
+}
+
+// ============================================================
+// MICRO-MOVEMENTS
+// ============================================================
+function doWiggle(type) {
+  const ids = type === 'fingers'
+    ? ['right-thumb','right-index','right-middle','right-ring','right-little',
+       'left-thumb','left-index','left-middle','left-ring','left-little']
+    : ['right-big-toe','right-2nd-toe','right-3rd-toe','right-4th-toe','right-5th-toe',
+       'left-big-toe','left-2nd-toe','left-3rd-toe','left-4th-toe','left-5th-toe'];
+
+  ids.forEach((id, i) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.style.animation = `wiggle ${0.35 + i * 0.03}s ease-in-out infinite`;
+    el.style.animationDelay = `${i * 0.04}s`;
+  });
+
+  const timer = setTimeout(() => {
+    ids.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.style.animation = '';
+    });
+  }, 9000);
+  activeTimers.add(timer);
+}
+
+function doRotate(type) {
+  const pairs = type === 'wrists'
+    ? [['right-wrist', 'rotating-cw'], ['left-wrist', 'rotating-ccw']]
+    : [['right-ankle', 'rotating-cw'], ['left-ankle', 'rotating-ccw']];
+
+  pairs.forEach(([id, cls]) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.add(cls);
+    el.style.transformOrigin = 'center';
+  });
+
+  const timer = setTimeout(() => {
+    pairs.forEach(([id, cls]) => {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove(cls);
+    });
+  }, 11000);
+  activeTimers.add(timer);
+}
+
+// ============================================================
+// BACKGROUND GLOW
+// ============================================================
+const sectionColors = {
+  'OPENING': 'rgba(80,100,200,0.12)',
+  'BODY SCAN': 'rgba(60,140,180,0.12)',
+  'BREATH AWARENESS': 'rgba(80,160,120,0.10)',
+  'SANKALPA': 'rgba(140,80,180,0.12)',
+  'VISUALIZATION': 'rgba(60,80,160,0.15)',
+  'GENTLE RETURN': 'rgba(160,120,60,0.10)',
+  'COMPLETE': 'rgba(100,180,100,0.12)',
+};
+
+function updateBgGlow(section) {
+  const key = Object.keys(sectionColors).find(k => section && section.startsWith(k));
+  const color = key ? sectionColors[key] : 'rgba(60,80,160,0.1)';
+  document.getElementById('bg-glow').style.background =
+    `radial-gradient(ellipse at 50% 40%, ${color} 0%, transparent 70%)`;
+}
+
+// ============================================================
+// KEYBOARD
+// ============================================================
+document.addEventListener('keydown', e => {
+  if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
+});
+
+// Fade hint after 4s
+setTimeout(() => {
+  document.getElementById('hint').style.opacity = '0';
+}, 4000);
+</script>
+</body>
+</html>
